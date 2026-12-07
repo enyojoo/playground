@@ -49,7 +49,11 @@ export const CONNECT = {
     "If you run a marketplace, course site, or gig platform, Connect is how you pay the people who earn on your site. You track sales and lessons on your side; Easner links each person’s account and sends them their money. Below is the kind of page you show someone after they earn from a lesson or a sale.",
   linkTitle: "Link an Easner account",
   linkBody:
-    "They enter the email on their Easner account, tap Get paid with Easner, and confirm in the Easner app or on Easner’s screen. Once they approve, their account shows as linked and they can withdraw.",
+    "Tap Get paid with Easner, approve in the Easner app or Easner Business, then finish setup there and tap Done or Finish later. Your platform completes the link when it receives the code from that step. Payouts go only to the Easner account on the link. Email below is optional contact info for your platform, not the Easner login.",
+  emailLabel: "Email (optional)",
+  emailPlaceholder: "Contact email for your platform",
+  linkIncomplete:
+    "Linking is not finished yet. In Easner, tap Done or Finish later after you approve, then try Get paid with Easner again if needed.",
   balanceLabel: "Available to withdraw",
   balanceHint:
     "In your product you add this balance when someone earns. This demo starts with one lesson credit. Withdraw opens Easner’s payout flow.",

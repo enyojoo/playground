@@ -27,10 +27,10 @@ The server creates the test payee and records one lesson credit. The page does n
 On **https://playground.easner.com/connect**:
 
 1. The page shows Ada’s lesson earnings.
-2. Set **Email** to the address on the Easner account that will approve the link.
-3. **Get paid with Easner.** The real sheet opens.
-4. On a phone, open the Easner app and enter the code or scan the QR. On a laptop, Approve as a test payee is the same sheet.
-5. The page finishes the link. The account shows as connected.
+2. **Get paid with Easner.** The real sheet opens. Optional **Email** is platform contact only; it is not checked against the Easner account that approves the link.
+3. Approve in the Easner app or Easner Business, finish setup there, then tap **Done** or **Finish later** (the return with `?code=` happens after that step, not at PIN entry).
+4. The page redeems the link with `POST /v1/link_sessions/:id/redeem` (from `onLinked` or the `redirect_uri` return). Do not call `link_sessions/confirm`; redeem completes the link.
+5. The account shows as connected. Payouts for this payee can only go to the linked Easner account (`usr_…` or `biz_…` on redeem).
 6. **Withdraw.** The payout appears in the list on this page. Test payouts settle on their own within a minute. See [Connect](https://docs.easner.com/connect).
 7. **Start over.** Unlinks the previous demo payee when needed (`POST /v1/test/payees/:id/unlink`), then creates a new test earner in this browser with a fresh $250 lesson credit and an empty payout list. Reloading alone does not reset.
 

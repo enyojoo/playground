@@ -36,7 +36,8 @@ export async function POST(request: Request) {
           error: {
             type: "invalid_request",
             code: "invalid_request",
-            message: "Easner did not confirm the link. Close the screen and try again.",
+            message:
+              "No link code yet. After they approve in Easner, they must tap Done or Finish later so your page receives a code to redeem.",
           },
         },
         { status: 400 },

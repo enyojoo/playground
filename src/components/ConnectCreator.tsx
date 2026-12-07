@@ -66,6 +66,57 @@ export function ConnectCreator() {
     });
   }
 
+  const finishLink = useCallback(
+    async (code: string, state?: string) => {
+      const trimmed = code.trim();
+      if (!trimmed) {
+        return;
+      }
+
+      setBusy("redeem");
+      setNotice(null);
+      try {
+        await postConnect("/api/connect/creator/redeem", {
+          code: trimmed,
+          state: state ?? "",
+        });
+        await refresh();
+      } catch (error) {
+        const errorCode =
+          error instanceof Error && "code" in error ? String(error.code) : "";
+        if (errorCode === "link_session_expired") {
+          await refresh();
+          return;
+        }
+        fail(error);
+      } finally {
+        setBusy(null);
+      }
+    },
+    [refresh],
+  );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code")?.trim() ?? "";
+    const state = params.get("state") ?? "";
+    const hasReturnParams = params.has("code") || params.has("state");
+
+    if (!hasReturnParams) {
+      return;
+    }
+
+    const path = window.location.pathname;
+    window.history.replaceState({}, "", path);
+
+    if (!code) {
+      setNotice({ code: "link_incomplete", message: CONNECT.linkIncomplete });
+      return;
+    }
+
+    void finishLink(code, state);
+  }, [finishLink]);
+
   async function getPaid() {
     setBusy("connect");
     setNotice(null);
@@ -85,17 +136,11 @@ export function ConnectCreator() {
       window.EasnerConnect.connect({
         clientSecret: session.client_secret,
         onLinked: (result) => {
-          void (async () => {
-            try {
-              await postConnect("/api/connect/creator/redeem", {
-                code: result?.code,
-                state: result?.state,
-              });
-              await refresh();
-            } catch (error) {
-              fail(error);
-            }
-          })();
+          const code = result?.code?.trim() ?? "";
+          if (!code) {
+            return;
+          }
+          void finishLink(code, result?.state);
         },
         onError: (error) => {
           setNotice({
@@ -177,25 +222,28 @@ export function ConnectCreator() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">{CONNECT.linkBody}</p>
         <label className="mt-4 block text-sm">
-          <span className="font-medium">Email</span>
+          <span className="font-medium">{CONNECT.emailLabel}</span>
           <input
             type="email"
             className="mt-1 w-full max-w-md rounded-lg border border-border bg-background px-3 py-2"
             value={linked ? (snapshot?.payee.email ?? email) : email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="Email on your Easner account"
+            placeholder={CONNECT.emailPlaceholder}
             autoComplete="email"
             disabled={linked}
-            required
           />
         </label>
         <button
           type="button"
           className={`${buttonClass} mt-5`}
-          disabled={!scriptReady || busy !== null || !email.trim() || linked}
+          disabled={!scriptReady || busy !== null || linked}
           onClick={() => void getPaid()}
         >
-          {busy === "connect" ? "Opening…" : "Get paid with Easner"}
+          {busy === "connect"
+            ? "Opening…"
+            : busy === "redeem"
+              ? "Finishing link…"
+              : "Get paid with Easner"}
         </button>
         {scriptState === "loading" ? (
           <p className="mt-2 text-xs text-muted">{CONNECT.scriptLoading}</p>

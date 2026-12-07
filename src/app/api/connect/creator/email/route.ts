@@ -18,7 +18,7 @@ export async function POST(request: Request) {
           error: {
             type: "invalid_request",
             code: "invalid_request",
-            message: "Enter the email on your Easner account.",
+            message: "Enter an email address.",
           },
         },
         { status: 400 },
